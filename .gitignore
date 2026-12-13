@@ -1,4 +1,7 @@
 node_modules/
-client/dist/
-server/data/
+dist/
+coverage/
+test-results/
+playwright-report/
 .DS_Store
+*.local
