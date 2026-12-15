@@ -296,6 +296,32 @@ describe('reconnecting and late joining', () => {
   });
 });
 
+describe('question images', () => {
+  it('sends the image with the question, and drops it once the player has answered', () => {
+    const image = { src: 'data:image/png;base64,iVBORw0KGgo=', alt: 'A tower', credit: null };
+    const net = new FakeNetwork();
+    const host = new GameHost({ ...quiz, questions: [{ ...quiz.questions[0]!, image }] }, net);
+    host.handleMessage('c1', { type: 'join', nickname: 'Ada', avatar: '🦊', sessionId: 's1' });
+    host.handleMessage('c2', { type: 'join', nickname: 'Bob', avatar: '🦊', sessionId: 's2' });
+    host.start();
+    vi.advanceTimersByTime(COUNTDOWN_MS);
+
+    expect(net.lastView('c1')).toMatchObject({ phase: 'question', image });
+    expect(host.getSnapshot().question?.image).toEqual(image);
+
+    host.handleMessage('c1', { type: 'answer', questionIndex: 0, answerIndex: 1, elapsedMs: 100 });
+    expect(net.lastView('c1')).toMatchObject({ phase: 'question', answeredIndex: 1, image: null });
+  });
+
+  it('sends null for questions without an image', () => {
+    const { net, host, join, toQuestion } = setup();
+    join('c1', 'Ada');
+    host.start();
+    toQuestion();
+    expect(net.lastView('c1')).toMatchObject({ image: null });
+  });
+});
+
 describe('latency compensation', () => {
   it('measures round-trip time and credits laggy players', () => {
     const { net, host, join, toQuestion } = setup();

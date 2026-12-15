@@ -1,6 +1,6 @@
 import { validateQuiz, MAX_ANSWERS } from '../game/quizValidation.ts';
 import { randomId } from './random.ts';
-import type { QuizDraft } from '../game/types.ts';
+import type { Question, QuizDraft, QuizImage } from '../game/types.ts';
 
 // Editor form model: always four answer slots; empty ones are dropped on save.
 
@@ -10,6 +10,7 @@ export interface QuestionForm {
   answers: string[];
   correctIndex: number;
   timeLimit: number;
+  image: QuizImage | null;
 }
 
 export interface QuizForm {
@@ -21,7 +22,7 @@ export interface QuizForm {
 export const TIME_LIMIT_OPTIONS = [5, 10, 15, 20, 30, 45, 60, 90, 120] as const;
 
 export function emptyQuestion(): QuestionForm {
-  return { key: randomId(6), text: '', answers: ['', '', '', ''], correctIndex: 0, timeLimit: 20 };
+  return { key: randomId(6), text: '', answers: ['', '', '', ''], correctIndex: 0, timeLimit: 20, image: null };
 }
 
 export function emptyQuiz(): QuizForm {
@@ -38,6 +39,7 @@ export function toForm(quiz: QuizDraft): QuizForm {
       answers: [...q.answers, '', '', '', ''].slice(0, MAX_ANSWERS),
       correctIndex: q.correctIndex,
       timeLimit: q.timeLimit,
+      image: q.image ?? null,
     })),
   };
 }
@@ -46,13 +48,15 @@ export type FormResult = { ok: true; quiz: QuizDraft } | { ok: false; error: str
 
 /** Turns the form into a validated quiz, dropping blank answers and remapping the correct one. */
 export function fromForm(form: QuizForm): FormResult {
-  const questions = [];
+  const questions: Question[] = [];
   for (const [i, q] of form.questions.entries()) {
     const kept = q.answers.map((text, index) => ({ text: text.trim(), index })).filter((a) => a.text);
     if (kept.length < 2) return { ok: false, error: `Question ${i + 1}: fill in at least 2 answers` };
     const correctIndex = kept.findIndex((a) => a.index === q.correctIndex);
     if (correctIndex === -1) return { ok: false, error: `Question ${i + 1}: mark one of the filled-in answers as correct` };
-    questions.push({ text: q.text, answers: kept.map((a) => a.text), correctIndex, timeLimit: q.timeLimit });
+    const question: Question = { text: q.text, answers: kept.map((a) => a.text), correctIndex, timeLimit: q.timeLimit };
+    if (q.image) question.image = q.image;
+    questions.push(question);
   }
   return validateQuiz({ title: form.title, emoji: form.emoji, questions });
 }

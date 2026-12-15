@@ -81,7 +81,7 @@ describe('PlayerView', () => {
   it('shows the question with live potential points and accepts number keys', async () => {
     const onAnswer = vi.fn();
     renderView(
-      { phase: 'question', index: 0, total: 3, text: 'Best shape?', answers: ['Star', 'Hex'], timeLimit: 20, remainingMs: 20_000, answeredIndex: null },
+      { phase: 'question', index: 0, total: 3, text: 'Best shape?', answers: ['Star', 'Hex'], timeLimit: 20, image: null, remainingMs: 20_000, answeredIndex: null },
       onAnswer,
     );
     expect(screen.getByRole('heading', { name: 'Best shape?' })).toBeInTheDocument();
@@ -91,7 +91,7 @@ describe('PlayerView', () => {
   });
 
   it('shows "locked in" after answering', () => {
-    renderView({ phase: 'question', index: 0, total: 3, text: 'Q', answers: ['A', 'B'], timeLimit: 20, remainingMs: 10_000, answeredIndex: 0 });
+    renderView({ phase: 'question', index: 0, total: 3, text: 'Q', answers: ['A', 'B'], timeLimit: 20, image: null, remainingMs: 10_000, answeredIndex: 0 });
     expect(screen.getByText('Locked in!')).toBeInTheDocument();
   });
 

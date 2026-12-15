@@ -10,6 +10,7 @@ import type {
   PublicPlayer,
   Question,
   QuizDraft,
+  QuizImage,
   Standing,
 } from './types.ts';
 
@@ -64,7 +65,7 @@ export interface HostSnapshot {
   totalQuestions: number;
   players: PublicPlayer[];
   countdownEndsAt: number | null;
-  question: { text: string; answers: string[]; timeLimit: number; endsAt: number } | null;
+  question: { text: string; answers: string[]; timeLimit: number; endsAt: number; image: QuizImage | null } | null;
   answeredIds: string[];
   reveal: RevealInfo | null;
   standings: Standing[];
@@ -465,6 +466,7 @@ export class GameHost {
         return { phase: 'countdown', index, total, remainingMs: Math.max(0, (this.countdownEndsAt ?? 0) - Date.now()) };
       case 'question': {
         const question = this.currentQuestion();
+        const answeredIndex = this.answers.get(player.id)?.answerIndex ?? null;
         return {
           phase: 'question',
           index,
@@ -472,8 +474,9 @@ export class GameHost {
           text: question.text,
           answers: question.answers,
           timeLimit: question.timeLimit,
+          image: answeredIndex === null ? (question.image ?? null) : null,
           remainingMs: Math.max(0, this.questionStartedAt + question.timeLimit * 1000 - Date.now()),
-          answeredIndex: this.answers.get(player.id)?.answerIndex ?? null,
+          answeredIndex,
         };
       }
       case 'reveal': {
@@ -528,6 +531,7 @@ export class GameHost {
             answers: question.answers,
             timeLimit: question.timeLimit,
             endsAt: this.questionStartedAt + question.timeLimit * 1000,
+            image: question.image ?? null,
           }
         : null,
       answeredIds: [...this.answers.keys()],

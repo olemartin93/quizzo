@@ -10,6 +10,7 @@ import { JoinQr } from '../components/JoinQr.tsx';
 import { Leaderboard } from '../components/Leaderboard.tsx';
 import { Logo } from '../components/Logo.tsx';
 import { PlayerChip } from '../components/PlayerChip.tsx';
+import { QuestionImage } from '../components/QuestionImage.tsx';
 import { Podium } from '../components/Podium.tsx';
 import { TimerRing } from '../components/TimerRing.tsx';
 import { ErrorBanner } from '../components/PageShell.tsx';
@@ -147,16 +148,20 @@ export function HostGame({ game, pin, mode }: HostGameProps) {
         {snap.phase === 'question' && snap.question && (
           <div className="flex flex-1 flex-col gap-6">
             <QuestionCard text={snap.question.text} />
-            <div className="flex items-center justify-between gap-4">
+            <div className="flex min-h-0 flex-1 items-center justify-between gap-4">
               <TimerRing remainingMs={questionRemaining} totalMs={snap.question.timeLimit * 1000} />
-              <AnsweredAvatars snap={snap} />
+              {snap.question.image ? (
+                <QuestionImage image={snap.question.image} className="flex-1" imgClassName="max-h-[24vh] w-auto" />
+              ) : (
+                <AnsweredAvatars snap={snap} />
+              )}
               <div className="text-center" aria-live="polite">
                 <div className="font-display text-5xl font-black tabular-nums">{snap.answeredIds.length}</div>
                 <div className="font-bold text-white/60">answers</div>
               </div>
             </div>
             <div className="mt-auto">
-              <AnswerGrid answers={snap.question.answers} size="lg" />
+              <AnswerGrid answers={snap.question.answers} size={snap.question.image ? 'md' : 'lg'} />
             </div>
           </div>
         )}

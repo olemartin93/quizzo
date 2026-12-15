@@ -1,12 +1,30 @@
 // Shared domain + protocol types. The host's browser is the authoritative game
 // server; players only ever receive the `PlayerView` the host computes for them.
 
+/** Who made an image and under which licence (for images found online). */
+export interface ImageCredit {
+  author: string;
+  license: string;
+  /** Where it came from, e.g. "Openverse" or "Wikimedia Commons". */
+  provider: string;
+  /** https link to the image's page, or '' if unknown. */
+  sourceUrl: string;
+}
+
+export interface QuizImage {
+  /** A compressed `data:image/…` URL, or an https URL if the image couldn't be downloaded. */
+  src: string;
+  alt: string;
+  credit: ImageCredit | null;
+}
+
 export interface Question {
   text: string;
   answers: string[];
   correctIndex: number;
   /** Seconds players have to answer. */
   timeLimit: number;
+  image?: QuizImage;
 }
 
 export interface QuizDraft {
@@ -72,6 +90,8 @@ export type PlayerView =
       text: string;
       answers: string[];
       timeLimit: number;
+      /** Omitted once the player has answered, to keep messages small. */
+      image: QuizImage | null;
       /** Time left when the host sent this view. */
       remainingMs: number;
       answeredIndex: number | null;

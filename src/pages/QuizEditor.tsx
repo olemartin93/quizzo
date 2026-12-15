@@ -3,9 +3,11 @@ import { useNavigate, useParams } from 'react-router';
 import { PageShell, ErrorBanner } from '../components/PageShell.tsx';
 import { Button } from '../components/Button.tsx';
 import { AnswerIcon, answerStyle } from '../components/AnswerIcon.tsx';
+import { ImagePicker } from '../components/ImagePicker.tsx';
+import { QuestionImage } from '../components/QuestionImage.tsx';
 import { getQuiz, saveQuiz } from '../store/quizStore.ts';
 import { emptyQuestion, emptyQuiz, fromForm, moveItem, toForm, TIME_LIMIT_OPTIONS, type QuestionForm, type QuizForm } from '../lib/quizForm.ts';
-import { MAX_ANSWER_LENGTH, MAX_QUESTION_LENGTH, MAX_QUESTIONS, MAX_TITLE_LENGTH } from '../game/quizValidation.ts';
+import { MAX_ALT_LENGTH, MAX_ANSWER_LENGTH, MAX_QUESTION_LENGTH, MAX_QUESTIONS, MAX_TITLE_LENGTH } from '../game/quizValidation.ts';
 import { cn } from '../lib/cn.ts';
 
 const EMOJI_CHOICES = ['🎯', '🌍', '🔬', '⚡', '🎬', '🎵', '⚽', '🍕', '📚', '🧠', '🚀', '🐾'];
@@ -16,6 +18,9 @@ export function QuizEditor() {
   const existing = quizId ? getQuiz(quizId) : null;
   const [form, setForm] = useState<QuizForm>(() => (existing ? toForm(existing) : emptyQuiz()));
   const [error, setError] = useState<string | null>(null);
+  /** Key of the question whose image picker is open. */
+  const [pickingFor, setPickingFor] = useState<string | null>(null);
+  const pickingQuestion = form.questions.find((q) => q.key === pickingFor) ?? null;
 
   if (quizId && !existing) {
     return (
@@ -126,6 +131,39 @@ export function QuizEditor() {
               aria-label={`Question ${qi + 1} text`}
               className="resize-y rounded-2xl bg-white px-4 py-3 text-center font-display text-xl font-bold text-night-900"
             />
+            {q.image ? (
+              <div className="flex flex-col items-center gap-3 rounded-2xl bg-black/20 p-3 sm:flex-row sm:items-start">
+                <QuestionImage image={q.image} imgClassName="max-h-44 w-auto" className="sm:max-w-[50%]" linkCredit />
+                <div className="flex w-full flex-1 flex-col gap-2">
+                  <label className="flex flex-col gap-1 text-sm font-bold">
+                    Image description (for screen readers)
+                    <input
+                      value={q.image.alt}
+                      maxLength={MAX_ALT_LENGTH}
+                      onChange={(e) => q.image && patchQuestion(qi, { image: { ...q.image, alt: e.target.value } })}
+                      aria-label={`Question ${qi + 1} image description`}
+                      className="rounded-xl bg-white/10 px-3 py-2 font-normal"
+                    />
+                  </label>
+                  <div className="flex gap-2">
+                    <Button variant="ghost" size="sm" onClick={() => setPickingFor(q.key)}>
+                      Change image
+                    </Button>
+                    <Button variant="danger" size="sm" onClick={() => patchQuestion(qi, { image: null })} aria-label={`Remove image from question ${qi + 1}`}>
+                      Remove
+                    </Button>
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setPickingFor(q.key)}
+                className="flex items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-white/20 py-3 font-bold text-white/70 transition hover:border-white/40 hover:text-white"
+              >
+                🖼️ Add image <span className="font-normal text-white/40">(optional)</span>
+              </button>
+            )}
             <div className="grid gap-3 sm:grid-cols-2">
               {q.answers.map((answer, ai) => {
                 const correct = q.correctIndex === ai;
@@ -183,6 +221,7 @@ export function QuizEditor() {
           ＋ Add question
         </Button>
 
+
         <div className="sticky bottom-4 z-10 flex flex-col gap-3">
           {error && <ErrorBanner>{error}</ErrorBanner>}
           <Button type="submit" size="lg" className="w-full">
@@ -190,6 +229,16 @@ export function QuizEditor() {
           </Button>
         </div>
       </form>
+      {pickingQuestion && (
+        <ImagePicker
+          initialQuery={pickingQuestion.text.replace(/[?!.]+$/, '').slice(0, 100)}
+          onClose={() => setPickingFor(null)}
+          onPick={(image) => {
+            setForm((f) => ({ ...f, questions: f.questions.map((q) => (q.key === pickingQuestion.key ? { ...q, image } : q)) }));
+            setPickingFor(null);
+          }}
+        />
+      )}
     </PageShell>
   );
 }

@@ -8,6 +8,7 @@ import { Confetti } from './Confetti.tsx';
 import { Countdown } from './Countdown.tsx';
 import { Leaderboard } from './Leaderboard.tsx';
 import { PlayerChip } from './PlayerChip.tsx';
+import { QuestionImage } from './QuestionImage.tsx';
 import { Podium } from './Podium.tsx';
 import { TimerRing } from './TimerRing.tsx';
 import { audio, type TrackId } from '../audio/audioEngine.ts';
@@ -158,13 +159,14 @@ function QuestionScreen({ view, remaining, onAnswer }: { view: Extract<View, { p
 
       {picked === null ? (
         <>
+          {view.image && <QuestionImage image={view.image} imgClassName="max-h-[20vh] w-auto" />}
           <p className="text-center font-display font-extrabold text-mint-400" aria-live="off" data-testid="potential-points">
             {timeUp ? "⏰ Time's up!" : `⚡ Up to ${potential.toLocaleString()} points — be quick!`}
           </p>
           <div className="mt-auto">
             <AnswerGrid
               answers={view.answers}
-              size="lg"
+              size={view.image ? 'md' : 'lg'}
               onPick={(i) => {
                 if (timeUp) return;
                 audio.play('lockIn');

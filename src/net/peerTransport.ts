@@ -149,7 +149,9 @@ export async function connectPeer(pin: string, timeoutMs = PEER_JOIN_TIMEOUT_MS)
     });
 
     peer.once('open', () => {
-      const conn = peer.connect(peerIdForPin(pin), { reliable: true, serialization: 'json' });
+      // Default "binary" serialization splits large messages (question images) into
+      // chunks, which plain JSON mode doesn't.
+      const conn = peer.connect(peerIdForPin(pin), { reliable: true });
       conn.on('open', () => {
         open = true;
         clearTimeout(timeout);

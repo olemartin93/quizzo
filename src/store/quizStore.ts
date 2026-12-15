@@ -31,9 +31,22 @@ function readStorage(): Quiz[] {
   }
 }
 
+export class StorageFullError extends Error {
+  override name = 'StorageFullError';
+}
+
 function write(quizzes: Quiz[]): void {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(quizzes));
+  } catch (error) {
+    if (error instanceof DOMException && (error.name === 'QuotaExceededError' || error.code === 22)) {
+      throw new StorageFullError(
+        "This browser's quiz storage is full. Remove some images or delete quizzes you don't need (export them first to keep a copy).",
+      );
+    }
+    throw error;
+  }
   cache = quizzes;
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(quizzes));
   for (const listener of listeners) listener();
 }
 

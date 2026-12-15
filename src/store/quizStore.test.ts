@@ -9,6 +9,7 @@ import {
   restoreSamples,
   saveQuiz,
   STORAGE_KEY,
+  StorageFullError,
 } from './quizStore.ts';
 import { SAMPLE_QUIZZES } from './sampleQuizzes.ts';
 
@@ -64,6 +65,15 @@ describe('quizStore', () => {
   it('drops corrupted entries from storage', () => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify([{ id: 'ok', ...draft }, { id: 'bad', title: '' }, 'junk']));
     expect(getQuizzes().map((q) => q.id)).toEqual(['ok']);
+  });
+
+  it('reports a full storage quota without losing existing quizzes', () => {
+    const before = getQuizzes().length;
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new DOMException('quota', 'QuotaExceededError');
+    });
+    expect(() => saveQuiz(draft)).toThrow(StorageFullError);
+    expect(getQuizzes()).toHaveLength(before);
   });
 
   it('restores deleted samples', () => {

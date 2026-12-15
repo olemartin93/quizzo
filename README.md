@@ -11,6 +11,8 @@ and the fastest correct answers win.
   latency compensation so players on slow Wi-Fi aren't punished.
 - **Original synthesized soundtrack**: lobby, question and victory loops,
   plus sound effects, all generated live with the Web Audio API.
+- **Question images**: upload your own, or search free, openly licensed
+  images (no sign-in needed).
 - **Strict TypeScript, React 19, Tailwind CSS v4, Vite**, tested with Vitest,
   Testing Library and Playwright.
 
@@ -56,6 +58,25 @@ Quizzes are saved in the host's browser (`localStorage`). To move or share a
 quiz, **Export** it to a `.quizzo.json` file and **Import** it on the other
 device.
 
+### Images
+
+Any question can have a picture, shown on the big screen and on players'
+phones. In the editor, click **Add image** and choose one of these:
+
+- **Search free images.** No account or API key is needed. This searches
+  [Openverse](https://openverse.org) (openly licensed images, adult content
+  filtered out) or [Wikimedia Commons](https://commons.wikimedia.org). If one
+  is unavailable or has hit its free limit, the other is used automatically.
+  The author and licence are saved with the quiz and shown under the image.
+- **Upload** your own picture: choose a file, drag and drop it, or paste it.
+
+Pictures are resized (to at most 800 px) and compressed to about 100 KB, then
+stored inside the quiz. Quizzes keep working offline, survive broken links,
+and export to a single file. If a site doesn't allow downloading a picked
+image, the quiz links to it instead. Browsers give each site about 5 MB of
+storage, which is room for roughly 40 images across all quizzes. Saving
+explains what to do if it runs out.
+
 ## Development
 
 Requires Node.js 22.18 or newer.
@@ -76,7 +97,8 @@ the same browser. That mode links tabs with `BroadcastChannel` instead of WebRTC
 The first time, run `npx playwright install chromium` so the end-to-end tests
 have a browser. They start a local PeerJS server and a Vite dev server
 automatically. They cover a full three-player game, reconnecting after a
-reload, and real WebRTC play between separate browser contexts.
+reload, adding images (with the image APIs mocked), and real WebRTC play
+between separate browser contexts, including large images.
 
 ## Deploying to GitHub Pages
 
@@ -117,6 +139,7 @@ src/
   audio/       step sequencer, synth instruments, original tracks, sound effects, settings
   hooks/       useHostGame / usePlayerGame (connections, reconnects, timing)
   store/       quiz library in localStorage, import/export, sample quizzes
+  lib/         image search (Openverse, Wikimedia Commons), image compression, editor form model
   components/  answer grid, timer, leaderboard, podium, confetti, QR code, …
   pages/       Home, Host setup/game, Player, Quiz library/editor
 e2e/           Playwright end-to-end tests + local PeerJS server
